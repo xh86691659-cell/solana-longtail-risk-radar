@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solana Long-Tail Token Risk Radar — 30-second risk check before you buy</title>
+<meta name="description" content="One-click risk health check for Solana long-tail tokens: liquidity depth, holder concentration, trading activity and anomaly signals, powered by CoinGecko onchain data.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='none' stroke='%232ee6a8' stroke-width='8'/><circle cx='50' cy='50' r='8' fill='%232ee6a8'/><path d='M50 50 L82 26' stroke='%232ee6a8' stroke-width='8'/></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#2ee6a8" stroke-width="7"/><circle cx="50" cy="50" r="26" fill="none" stroke="#2ee6a8" stroke-width="4" opacity=".55"/><circle cx="50" cy="50" r="7" fill="#2ee6a8"/><path d="M50 50 L80 28" stroke="#2ee6a8" stroke-width="7" stroke-linecap="round"/></svg>
+    <div>
+      <h1>Long-Tail Token Risk Radar</h1>
+      <p class="tagline">30-second risk check before you buy a Solana long-tail token</p>
+    </div>
+  </div>
+  <div class="attribution">Data by CoinGecko API</div>
+</header>
+
+<main>
+  <section class="search-panel card">
+    <div class="tabs" role="tablist">
+      <button id="tab-token" class="tab active" role="tab">Check a token</button>
+      <button id="tab-wallet" class="tab" role="tab">Check my wallet</button>
+    </div>
+
+    <div id="pane-token">
+      <form id="search-form" class="search-row">
+        <input id="search-input" type="text" placeholder="Paste a Solana token address, or type a name / symbol (e.g. BONK)" autocomplete="off" spellcheck="false">
+        <button type="submit" class="btn-primary">Run risk check</button>
+      </form>
+      <div id="search-results" class="search-results" hidden></div>
+      <div class="quick">
+        <span>Try:</span>
+        <button class="chip" data-addr="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button>
+        <button class="chip" data-addr="EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm">WIF</button>
+        <button class="chip" data-addr="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">JUP</button>
+        <button class="chip" data-addr="7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr">POPCAT</button>
+      </div>
+    </div>
+
+    <div id="pane-wallet" hidden>
+      <form id="wallet-form" class="search-row">
+        <input id="wallet-input" type="text" placeholder="Paste a Solana wallet address (read-only — no signing, no transactions)" autocomplete="off" spellcheck="false">
+        <button type="submit" class="btn-primary">Scan holdings</button>
+      </form>
+      <p class="hint">Read-only lookup via CoinGecko wallet balances / Solana RPC. We never ask for a signature.</p>
+      <div id="wallet-results"></div>
+    </div>
+
+    <div id="status" class="status" hidden></div>
+  </section>
+
+  <section id="result" hidden>
+    <div class="result-grid">
+      <div class="card gauge-card">
+        <div class="token-head">
+          <img id="tok-img" alt="" width="44" height="44" onerror="this.style.visibility='hidden'">
+          <div>
+            <h2 id="tok-name">—</h2>
+            <p id="tok-meta" class="muted">—</p>
+          </div>
+        </div>
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 200 120" class="gauge" aria-hidden="true">
+            <path d="M20 105 A85 85 0 0 1 180 105" fill="none" stroke="#26314a" stroke-width="14" stroke-linecap="round"/>
+            <path id="gauge-arc" d="M20 105 A85 85 0 0 1 180 105" fill="none" stroke="#2ee6a8" stroke-width="14" stroke-linecap="round" stroke-dasharray="267" stroke-dashoffset="267"/>
+          </svg>
+          <div class="gauge-center">
+            <div id="score-num" class="score-num">–</div>
+            <div id="score-grade" class="score-grade">—</div>
+          </div>
+        </div>
+        <p class="muted small">Risk score 0 (safest) – 100 (riskiest). Four dimensions, transparent formula — see Methodology.</p>
+        <div id="flags" class="flags"></div>
+        <div class="actions">
+          <button id="btn-share" class="btn-secondary">Download risk card (PNG)</button>
+          <button id="btn-copy" class="btn-secondary">Copy summary</button>
+        </div>
+        <p id="source-line" class="muted small"></p>
+      </div>
+
+      <div class="card dims-card">
+        <h3>Four-dimension breakdown</h3>
+        <div id="dims"></div>
+        <h3 class="mt">Top pools</h3>
+        <table class="pools"><thead><tr><th>Pool</th><th>Liquidity</th><th>24h volume</th></tr></thead><tbody id="pools-body"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Trending Solana pools — long-tail watchlist</h3>
+    <p class="muted small">Live from CoinGecko onchain data. Click any pool to run its risk check.</p>
+    <div id="trending" class="trending">Loading…</div>
+  </section>
+
+  <section class="card methodology">
+    <h3>Methodology — how the score works</h3>
+    <p>Every score is computed in your browser from live CoinGecko onchain data (pools, liquidity, trades, holder distribution). No black box: each dimension maps raw metrics to a 0–100 risk value through published anchor curves, then combines with fixed weights.</p>
+    <ul>
+      <li><strong>Liquidity (30%)</strong> — total reserve depth (log scale), share held by the top pool, liquidity-to-market-cap ratio.</li>
+      <li><strong>Holder concentration (30%)</strong> — top-10 holder share, top-1 share, total holder count.</li>
+      <li><strong>Activity (20%)</strong> — 24h unique traders, transaction count, sell-pressure share.</li>
+      <li><strong>Anomaly (20%)</strong> — 1h/24h price-move magnitude, volume-to-liquidity churn, top-pool age.</li>
+    </ul>
+    <p><strong>Weakest-link floor:</strong> if three dimensions score ≥70 the composite is at least 82 (Extreme); if two do, at least 70. One healthy-looking dimension — e.g. frenetic trading in a brand-new pool — cannot average away three independent red flags.</p>
+    <p class="muted small">Grades: A &lt;25 Low · B &lt;45 Moderate · C &lt;65 Elevated · D &lt;82 High · F ≥82 Extreme. Scores are a risk-screening aid, not financial advice.</p>
+    <details>
+      <summary>API key (optional — unlocks holder distribution)</summary>
+      <p class="small muted">Pool, price and activity data work out of the box via CoinGecko's onchain data layer. Holder distribution comes from the CoinGecko API: paste a free demo key (or an Analyst key) to enable it. The key stays in your browser's local storage and is never sent anywhere except CoinGecko.</p>
+      <div class="search-row">
+        <input id="key-input" type="password" placeholder="CoinGecko API key (CG-… demo or Analyst)">
+        <button id="key-save" class="btn-secondary">Save key</button>
+      </div>
+      <p id="key-status" class="small muted"></p>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <p>Built for the Superteam × CoinGecko <strong>Long Tail</strong> hackathon (Analytics, Data &amp; Media track), December 2026. Solana usage: live Solana onchain DEX data, holder analysis and read-only wallet holdings scan.</p>
+  <p class="muted small">Data by CoinGecko API · Not financial advice. Always verify contract addresses before trading.</p>
+</footer>
+
+<canvas id="share-canvas" width="1200" height="630" hidden></canvas>
+<script type="module" src="app.js"></script>
+</body>
+</html>

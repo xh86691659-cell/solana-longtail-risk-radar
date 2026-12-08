@@ -1,0 +1,1 @@
+{"description":"30-second risk health check for Solana long-tail tokens, powered by CoinGecko onchain data. Built for the Superteam x CoinGecko Long Tail hackathon.","license":"MIT","name":"solana-longtail-risk-radar","scripts":{"serve":"python3 -m http.server 8080","test":"node --test tests/scoring.test.js"},"type":"module","version":"1.0.0"}
