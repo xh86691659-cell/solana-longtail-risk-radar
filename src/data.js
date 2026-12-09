@@ -53,10 +53,17 @@ async function cgOnchain(path) {
   if (proxy) return fetchJson(`${proxy}${path}`);
   const key = getApiKey();
   if (!key) return null;
-  const isDemo = key.startsWith("CG-");
-  const base = isDemo ? CG_DEMO_BASE : CG_PRO_BASE;
-  const header = isDemo ? { "x-cg-demo-api-key": key } : { "x-cg-pro-api-key": key };
-  return fetchJson(`${base}${path}`, header);
+  // Hackathon Analyst keys also carry the CG- prefix but use pro-api +
+  // x-cg-pro-api-key (per CoinGecko's hackathon email). Try pro first,
+  // fall back to the demo base/header on auth failure.
+  try {
+    return await fetchJson(`${CG_PRO_BASE}${path}`, { "x-cg-pro-api-key": key });
+  } catch (e) {
+    if (/HTTP (401|403)/.test(e.message)) {
+      return fetchJson(`${CG_DEMO_BASE}${path}`, { "x-cg-demo-api-key": key });
+    }
+    throw e;
+  }
 }
 
 const num = (v) => (v == null ? null : Number(v));
@@ -64,10 +71,20 @@ const num = (v) => (v == null ? null : Number(v));
 // --- Token snapshot -----------------------------------------------------------
 // Normalized shape consumed by scoring.scoreToken().
 export async function fetchTokenSnapshot(address) {
-  const [tokenRes, poolsRes] = await Promise.all([
-    fetchJson(`${GT_BASE}/networks/solana/tokens/${address}`),
-    fetchJson(`${GT_BASE}/networks/solana/tokens/${address}/pools?page=1`),
-  ]);
+  // Prefer the CoinGecko Pro onchain endpoints when a key/proxy is
+  // configured (higher rate limits, same response shape); fall back to
+  // the public GeckoTerminal API (CoinGecko's onchain data layer).
+  let tokenRes, poolsRes;
+  const cgToken = await cgOnchain(`/onchain/networks/solana/tokens/${address}`).catch(() => null);
+  if (cgToken?.data?.attributes) {
+    tokenRes = cgToken;
+    poolsRes = await cgOnchain(`/onchain/networks/solana/tokens/${address}/pools?page=1`);
+  } else {
+    [tokenRes, poolsRes] = await Promise.all([
+      fetchJson(`${GT_BASE}/networks/solana/tokens/${address}`),
+      fetchJson(`${GT_BASE}/networks/solana/tokens/${address}/pools?page=1`),
+    ]);
+  }
   const t = tokenRes.data.attributes;
   const pools = (poolsRes.data || []).map((p) => p.attributes);
   const top = pools[0] || null;
@@ -136,10 +153,34 @@ export async function fetchHolders(address) {
       count: h.count ?? null,
       top10Pct: num(h.distribution_percentage?.top_10),
       top1Pct,
-      source: "CoinGecko Onchain API",
+      source: "CoinGecko Onchain API (live)",
     };
   }
+  const snap = await fetchHoldersSnapshot(address).catch(() => null);
+  if (snap) return snap;
   return fetchHoldersViaRpc(address);
+}
+
+// Bundled holder snapshot generated from the CoinGecko Analyst API
+// (holders-snapshot.json, refreshed at build/submission time). Used when
+// no key/proxy is configured in the browser, so the holder dimension
+// still renders with real CoinGecko data; the UI labels it with its
+// generation date. Live key/proxy data always takes precedence.
+let snapshotCache = null;
+export async function fetchHoldersSnapshot(address) {
+  if (!snapshotCache) {
+    const res = await fetch("./holders-snapshot.json");
+    if (!res.ok) return null;
+    snapshotCache = await res.json();
+  }
+  const t = snapshotCache.tokens?.[address];
+  if (!t) return null;
+  return {
+    count: t.count ?? null,
+    top10Pct: t.top10Pct ?? null,
+    top1Pct: t.top1Pct ?? null,
+    source: `CoinGecko Onchain API (snapshot ${String(snapshotCache.generated_at || "").slice(0, 10)})`,
+  };
 }
 
 const RPC_ENDPOINTS = [
