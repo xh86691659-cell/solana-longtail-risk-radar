@@ -133,11 +133,14 @@ $("btn-share").addEventListener("click", () => {
   x.fillStyle = col; x.font = "800 190px system-ui, sans-serif";
   x.fillText(r.composite == null ? "–" : String(Math.round(r.composite)), 60, 400);
   x.font = "700 44px system-ui, sans-serif";
-  x.fillText(`Grade ${r.grade.letter} — ${r.grade.label}`, 60, 470);
+  // Grade line sits below the dimension block: the longest grade text
+  // ("Grade ? — Insufficient data") extends past x=560, so it must clear
+  // the Anomaly bar vertically (bar bottom = 228 + 3*57 + 26 = 425).
+  x.fillText(`Grade ${r.grade.letter} — ${r.grade.label}`, 60, 492);
   const dims = [["Liquidity", r.dims.liquidity], ["Holders", r.dims.holders], ["Activity", r.dims.activity], ["Anomaly", r.dims.anomaly]];
   x.font = "600 30px system-ui, sans-serif";
   dims.forEach(([n, v], i) => {
-    const y = 250 + i * 62;
+    const y = 228 + i * 57;
     x.fillStyle = "#93a4c4"; x.fillText(n, 560, y);
     x.fillStyle = "#12203f"; x.fillRect(560, y + 10, 520, 16);
     x.fillStyle = colorFor(v); if (v != null) x.fillRect(560, y + 10, (520 * v) / 100, 16);
