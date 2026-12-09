@@ -1,0 +1,90 @@
+{
+ "generated_at": "2026-12-09T02:07:39.563892+00:00",
+ "source": "CoinGecko Onchain API (Analyst) holder snapshot",
+ "tokens": {
+  "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263": {
+   "symbol": "Bonk",
+   "count": 1015301,
+   "top10Pct": 40.9665,
+   "top1Pct": 10.6207,
+   "updated": "2026-12-09T02:06:25Z"
+  },
+  "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm": {
+   "symbol": "$WIF",
+   "count": 264951,
+   "top10Pct": 44.8783,
+   "top1Pct": 17.6092,
+   "updated": "2026-12-09T02:07:09Z"
+  },
+  "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN": {
+   "symbol": "JUP",
+   "count": 824832,
+   "top10Pct": 64.6953,
+   "top1Pct": 24.776,
+   "updated": "2026-12-09T02:06:14Z"
+  },
+  "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr": {
+   "symbol": "POPCAT",
+   "count": 137148,
+   "top10Pct": 41.5215,
+   "top1Pct": 16.7774,
+   "updated": "2026-12-09T02:05:04Z"
+  },
+  "h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump": {
+   "symbol": "LIANG",
+   "count": 1972,
+   "top10Pct": 31.624,
+   "top1Pct": 7.2802,
+   "updated": "2026-12-09T02:06:44Z"
+  },
+  "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM": {
+   "symbol": "CLAUDIA",
+   "count": 19220,
+   "top10Pct": 20.3681,
+   "top1Pct": 4.4658,
+   "updated": "2026-12-09T02:07:11Z"
+  },
+  "6SjiDj8z9BrMdUCiYAYbJ4pqGM2ofpgWpKd8fuTG1qu8": {
+   "symbol": "Poppy",
+   "count": 1800,
+   "top10Pct": 33.8353,
+   "top1Pct": 12.99,
+   "updated": "2026-12-09T02:06:23Z"
+  },
+  "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump": {
+   "symbol": "CATE",
+   "count": 143510,
+   "top10Pct": 16.9876,
+   "top1Pct": 3.3613,
+   "updated": "2026-12-09T02:07:21Z"
+  },
+  "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump": {
+   "symbol": "mihao",
+   "count": 48873,
+   "top10Pct": 25.3693,
+   "top1Pct": 5.7398,
+   "updated": "2026-12-09T02:07:06Z"
+  },
+  "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ": {
+   "symbol": "QI",
+   "count": 9854,
+   "top10Pct": 26.8549,
+   "top1Pct": 7.7974,
+   "updated": "2026-12-09T02:07:08Z"
+  },
+  "2nP9yKQNSGQy851iyawDvBkzkK2R2aqKArQCKc2gpump": {
+   "symbol": "PsyopAnime",
+   "count": 10739,
+   "top10Pct": 31.8042,
+   "top1Pct": 11.9149,
+   "updated": "2026-12-09T02:05:41Z"
+  },
+  "Hg5Ja55T5wESq4vyFoiVCMeHXtGyVA69X2UHq8hgpump": {
+   "symbol": "baton",
+   "count": 20454,
+   "top10Pct": 19.6598,
+   "top1Pct": 3.9463,
+   "updated": "2026-12-09T02:06:39Z"
+  }
+ }
+}
